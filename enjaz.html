@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ENJAZ Platform — Service Request Digitization | Mohammad Abu Arqob</title>
+  <meta name="description" content="ENJAZ is a digital transformation platform architected by Mohammad Abu Arqob at Diyar, enabling configurable end-to-end service request digitization on Microsoft Dynamics 365 and Azure.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    /* ---- Always-white nav ---- */
+    .nav-header {
+      background: rgba(255,255,255,.97) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 var(--gray-200) !important;
+    }
+
+    /* ---- Compact hero ---- */
+    .enjaz-hero { background: var(--navy-900); padding: 84px var(--px) 18px; }
+    .enjaz-hero-inner { max-width: var(--max-w); margin: 0 auto; }
+    .enjaz-hero-back {
+      display: inline-flex; align-items: center; gap: .35rem;
+      font-size: .75rem; font-weight: 600; color: var(--gray-400);
+      text-decoration: none; margin-bottom: .75rem; transition: color .2s;
+    }
+    .enjaz-hero-back:hover { color: var(--white); }
+    .enjaz-hero-row { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    .enjaz-logo { height: 34px; width: auto; filter: brightness(0) invert(1); flex-shrink: 0; }
+    .enjaz-hero-meta { flex: 1; min-width: 180px; }
+    .enjaz-hero-badge {
+      font-size: .7rem; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--azure-300); display: block; margin-bottom: .2rem;
+    }
+    .enjaz-hero-sub { font-size: .775rem; color: var(--gray-400); margin: 0; }
+    .enjaz-hero-sub strong { color: var(--gray-200); }
+    .enjaz-hero-chips { display: flex; gap: .35rem; flex-wrap: wrap; }
+    .enjaz-hero-chips .tech-chip {
+      background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12);
+      color: var(--gray-300); font-size: .68rem; padding: .25em .65em;
+    }
+
+    /* ---- Tab navigation ---- */
+    .enjaz-tab-nav {
+      position: sticky; top: 72px; z-index: 40;
+      background: var(--white); border-bottom: 1px solid var(--gray-200);
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    }
+    .enjaz-tab-nav-inner {
+      max-width: var(--max-w); margin: 0 auto; padding: 0 var(--px);
+      display: flex; overflow-x: auto; scrollbar-width: none;
+    }
+    .enjaz-tab-nav-inner::-webkit-scrollbar { display: none; }
+    .enjaz-tab-btn {
+      padding: .7rem 1.25rem; font-size: .8375rem; font-weight: 600;
+      font-family: var(--font); color: var(--gray-500); border: none; background: none;
+      cursor: pointer; border-bottom: 3px solid transparent;
+      transition: color .2s, border-color .2s; white-space: nowrap; flex-shrink: 0;
+    }
+    .enjaz-tab-btn.active { color: var(--azure-600); border-bottom-color: var(--azure-600); }
+    .enjaz-tab-btn:hover:not(.active) { color: var(--navy-900); }
+
+    /* ---- Persistent diyar note ---- */
+    .diyar-note-bar {
+      position: sticky; top: 118px; z-index: 35;
+      background: var(--azure-50); border-bottom: 1px solid rgba(0,120,212,.15);
+      padding: .45rem var(--px);
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .diyar-note-bar i { color: var(--azure-600); font-size: .8rem; flex-shrink: 0; }
+    .diyar-note-bar span { font-size: .75rem; color: var(--gray-600); line-height: 1.4; }
+    .diyar-note-bar strong { color: var(--navy-900); }
+    .diyar-note-bar a { color: var(--azure-600); text-decoration: none; }
+    .diyar-note-bar a:hover { text-decoration: underline; }
+
+    /* ---- Panels ---- */
+    .enjaz-panels { background: var(--gray-50); }
+    .enjaz-panel {
+      display: none;
+      height: calc(100vh - 285px); /* nav72 + hero~110 + tabbar46 + note-bar38 + slack19 */
+      overflow-y: auto;
+    }
+    .enjaz-panel.active { display: flex; flex-direction: column; }
+    .enjaz-panel-inner {
+      flex: 1; display: flex; flex-direction: column;
+      max-width: var(--max-w); width: 100%; margin: 0 auto;
+      padding: 1.25rem var(--px);
+    }
+
+    /* ---- Shared labels ---- */
+    .ep-label {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--azure-600); margin-bottom: .25rem;
+    }
+    .ep-title {
+      font-size: 1.2rem; font-weight: 800; color: var(--navy-900);
+      letter-spacing: -.02em; margin-bottom: .875rem; line-height: 1.25;
+    }
+
+    /* ============================
+       OVERVIEW PANEL
+       ============================ */
+    .overview-layout {
+      flex: 1; display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .overview-left { display: flex; flex-direction: column; }
+    .overview-desc {
+      font-size: .875rem; color: var(--gray-600); line-height: 1.7;
+      margin-bottom: .75rem;
+    }
+    .overview-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; padding-top: .75rem; }
+
+    .overview-right { display: flex; flex-direction: column; gap: .875rem; }
+    .overview-right-label {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--gray-400);
+    }
+    .hl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; flex: 1; }
+    .hl-item {
+      display: flex; align-items: flex-start; gap: .5rem;
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); padding: .6rem .75rem;
+      font-size: .775rem; font-weight: 600; color: var(--navy-900);
+      box-shadow: var(--shadow-sm); line-height: 1.35;
+    }
+    .hl-item i { color: var(--azure-600); font-size: .75rem; flex-shrink: 0; margin-top: .1rem; }
+
+    /* ============================
+       COMPONENTS PANEL
+       ============================ */
+    .comp-intro {
+      font-size: .845rem; color: var(--gray-500); margin-bottom: 1rem; line-height: 1.5;
+    }
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .5rem;
+      flex: 1;
+    }
+    .comp-item {
+      display: flex; align-items: flex-start; gap: .6rem;
+      padding: .7rem .875rem;
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .comp-item:hover { border-color: var(--azure-300); box-shadow: var(--shadow-md); }
+    .comp-icon {
+      width: 30px; height: 30px; border-radius: var(--radius-sm);
+      background: var(--azure-50); color: var(--azure-600);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .75rem; flex-shrink: 0;
+    }
+    .comp-text {}
+    .comp-name { font-size: .8rem; font-weight: 700; color: var(--navy-900); line-height: 1.3; }
+    .comp-desc { font-size: .72rem; color: var(--gray-400); line-height: 1.35; margin-top: .15rem; }
+
+    /* ============================
+       PERSONAS PANEL
+       ============================ */
+    .persona-tabs {
+      display: flex; gap: .5rem; margin-bottom: .875rem; flex-wrap: wrap;
+    }
+    .persona-tab {
+      padding: .45rem 1rem; border-radius: var(--radius-full);
+      font-size: .8rem; font-weight: 600; border: 2px solid var(--gray-200);
+      color: var(--gray-500); cursor: pointer; transition: all .2s;
+      background: var(--white); font-family: var(--font);
+    }
+    .persona-tab.active { border-color: var(--azure-600); color: var(--azure-600); background: var(--azure-50); }
+    .persona-content { display: none; }
+    .persona-content.active {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem;
+    }
+    .persona-item {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg); padding: .7rem .875rem;
+      display: flex; gap: .65rem; align-items: flex-start; box-shadow: var(--shadow-sm);
+    }
+    .persona-item i { color: var(--azure-600); margin-top: .15rem; flex-shrink: 0; font-size: .82rem; }
+    .persona-item-title { font-size: .78rem; font-weight: 700; color: var(--navy-900); margin-bottom: .15rem; }
+    .persona-item-desc { font-size: .72rem; color: var(--gray-500); line-height: 1.4; }
+
+    /* ============================
+       ARCHITECTURE PANEL
+       ============================ */
+    .arch-layout {
+      flex: 1; display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem; align-items: center;
+    }
+    .arch-text p { font-size: .855rem; color: var(--gray-600); line-height: 1.65; margin-bottom: .5rem; }
+    .arch-text p:last-of-type { margin-bottom: .875rem; }
+    .arch-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+
+    /* ============================
+       DEPLOYMENT PANEL
+       ============================ */
+    .deploy-layout {
+      flex: 1; display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem; align-items: start;
+    }
+    .deploy-card {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xl); padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+    .deploy-card-header {
+      display: flex; align-items: center; gap: .875rem; margin-bottom: .875rem;
+    }
+    .deploy-flag { font-size: 2rem; line-height: 1; flex-shrink: 0; }
+    .deploy-name { font-size: 1rem; font-weight: 700; color: var(--navy-900); }
+    .deploy-link {
+      font-size: .775rem; color: var(--azure-600);
+      display: flex; align-items: center; gap: .3rem; text-decoration: none;
+    }
+    .deploy-link:hover { text-decoration: underline; }
+    .deploy-badge {
+      margin-left: auto; font-size: .7rem; font-weight: 700;
+      color: #B45309; background: rgba(245,158,11,.1);
+      padding: .3em .8em; border-radius: 99px;
+      border: 1px solid rgba(245,158,11,.2); white-space: nowrap;
+    }
+    .deploy-card p { font-size: .855rem; color: var(--gray-600); line-height: 1.7; margin-bottom: .6rem; }
+    .deploy-card p:last-child { margin-bottom: 0; }
+    .deploy-role-box {
+      background: var(--gray-50); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xl); padding: 1.25rem 1.5rem;
+    }
+    .deploy-role-title { font-size: .775rem; font-weight: 700; color: var(--navy-900); margin-bottom: .875rem; text-transform: uppercase; letter-spacing: .06em; }
+    .deploy-role-items { display: flex; flex-direction: column; gap: .5rem; }
+    .deploy-role-item { display: flex; align-items: flex-start; gap: .6rem; font-size: .82rem; color: var(--gray-600); line-height: 1.45; }
+    .deploy-role-item i { color: var(--azure-600); font-size: .8rem; flex-shrink: 0; margin-top: .15rem; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav-header scrolled">
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-mark">MA</div>
+        <span class="nav-logo-text">Mohammad <span>Abu Arqob</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#platforms" class="active">Platforms</a></li>
+        <li><a href="index.html#projects">Projects</a></li>
+        <li><a href="index.html#experience">Experience</a></li>
+        <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+      </ul>
+      <button class="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+    <div class="mobile-nav">
+      <a href="index.html#about"><i class="fas fa-user fa-fw"></i> About</a>
+      <a href="index.html#platforms"><i class="fas fa-layer-group fa-fw"></i> Platforms</a>
+      <a href="index.html#projects"><i class="fas fa-briefcase fa-fw"></i> Projects</a>
+      <a href="index.html#contact" class="nav-cta-mobile">Contact Me</a>
+    </div>
+  </nav>
+</header>
+
+<!-- COMPACT HERO -->
+<section class="enjaz-hero">
+  <div class="enjaz-hero-inner">
+    <a href="index.html" class="enjaz-hero-back"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+    <div class="enjaz-hero-row">
+      <img src="enjaz_en.png" alt="ENJAZ" class="enjaz-logo">
+      <div class="enjaz-hero-meta">
+        <span class="enjaz-hero-badge">Service Request Digitization &nbsp;·&nbsp; A Diyar Product</span>
+        <p class="enjaz-hero-sub">Architected &amp; Delivered by <strong>Mohammad Abu Arqob</strong></p>
+      </div>
+      <div class="enjaz-hero-chips">
+        <span class="tech-chip"><i class="fab fa-microsoft" style="color:#42A5F5;font-size:.7rem"></i> Dynamics 365</span>
+        <span class="tech-chip"><i class="fas fa-cloud" style="color:#42A5F5;font-size:.7rem"></i> Azure APIM</span>
+        <span class="tech-chip"><i class="fab fa-angular" style="color:#FF6B6B;font-size:.7rem"></i> Angular</span>
+        <span class="tech-chip"><i class="fas fa-diagram-project" style="color:var(--gold);font-size:.7rem"></i> BPMN 2.0</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB NAVIGATION -->
+<div class="enjaz-tab-nav">
+  <div class="enjaz-tab-nav-inner">
+    <button class="enjaz-tab-btn active" data-tab="overview">Overview</button>
+    <button class="enjaz-tab-btn" data-tab="components">Key Components</button>
+    <button class="enjaz-tab-btn" data-tab="personas">User Personas</button>
+    <button class="enjaz-tab-btn" data-tab="architecture">Architecture</button>
+    <button class="enjaz-tab-btn" data-tab="deployment">Live Deployment</button>
+  </div>
+</div>
+
+<!-- PERSISTENT DIYAR NOTE -->
+<div class="diyar-note-bar">
+  <i class="fas fa-info-circle"></i>
+  <span><strong>ENJAZ</strong> is a product owned by <strong>Diyar United Company</strong>. I led its full architecture and delivery as Solutions Architect &amp; Technical Manager. For commercial enquiries, <a href="https://www.diyarme.com" target="_blank" rel="noopener">contact Diyar directly</a>.</span>
+</div>
+
+<!-- PANELS -->
+<div class="enjaz-panels">
+
+  <!-- ========== OVERVIEW ========== -->
+  <div class="enjaz-panel active" id="panel-overview">
+    <div class="enjaz-panel-inner">
+      <div class="overview-layout">
+
+        <div class="overview-left">
+          <div class="ep-label">Platform Overview</div>
+          <div class="ep-title">What is ENJAZ?</div>
+          <p class="overview-desc">ENJAZ modernizes how organizations manage service requests by providing a <strong style="color:var(--navy-900)">configurable, no-code framework</strong> that digitizes services end-to-end without heavy custom development. It uses <strong style="color:var(--navy-900)">Microsoft Dynamics 365</strong> as its core engine, combined with a custom BPMN 2.0 workflow designer, a dynamic form builder, and a robust integration layer — enabling full orchestration of request lifecycles, automated business rules, and seamless API connectivity.</p>
+          <div class="overview-chips">
+            <span class="tech-chip"><img src="https://cdn.simpleicons.org/microsoftdynamics365/0078D4" alt="" onerror="this.style.display='none'"> Dynamics 365 CE</span>
+            <span class="tech-chip"><img src="https://cdn.simpleicons.org/microsoftazure/0078D4" alt="" onerror="this.style.display='none'"> Azure APIM</span>
+            <span class="tech-chip"><i class="fas fa-bolt" style="color:#0078D4;font-size:.75rem"></i> Azure Functions</span>
+            <span class="tech-chip"><img src="https://cdn.simpleicons.org/angular/DD0031" alt="" onerror="this.style.display='none'"> Angular</span>
+            <span class="tech-chip"><i class="fas fa-clipboard-list" style="color:#1AB394;font-size:.75rem"></i> SurveyJS</span>
+            <span class="tech-chip"><i class="fas fa-diagram-project" style="color:var(--gold);font-size:.75rem"></i> BPMN 2.0</span>
+          </div>
+        </div>
+
+        <div class="overview-right">
+          <div class="overview-right-label">Platform Capabilities</div>
+          <div class="hl-grid">
+            <div class="hl-item"><i class="fas fa-diagram-project"></i>BPMN 2.0 Workflow Designer</div>
+            <div class="hl-item"><i class="fas fa-clipboard-list"></i>Dynamic Form Builder</div>
+            <div class="hl-item"><i class="fas fa-plug"></i>API &amp; Webhook Integration</div>
+            <div class="hl-item"><i class="fas fa-th-list"></i>Configurable Service Catalog</div>
+            <div class="hl-item"><i class="fas fa-clock"></i>SLA Orchestration</div>
+            <div class="hl-item"><i class="fas fa-bell"></i>Multi-Channel Notifications</div>
+            <div class="hl-item"><i class="fas fa-certificate"></i>Certificate Manager</div>
+            <div class="hl-item"><i class="fas fa-star"></i>Customer Voice (CSAT)</div>
+            <div class="hl-item"><i class="fas fa-tags"></i>Pricing Engine</div>
+            <div class="hl-item"><i class="fas fa-comments"></i>Collaboration Toolbox</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== KEY COMPONENTS ========== -->
+  <div class="enjaz-panel" id="panel-components">
+    <div class="enjaz-panel-inner">
+      <div class="ep-label">Architecture</div>
+      <div class="ep-title">Key Platform Components</div>
+      <p class="comp-intro">Fourteen purpose-built components covering every aspect of service request management — from workflow orchestration and form configuration to SLA enforcement and customer feedback.</p>
+      <div class="comp-grid">
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-diagram-project"></i></div><div class="comp-text"><div class="comp-name">Workflow Designer</div><div class="comp-desc">BPMN 2.0 drag-and-drop process modeler</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-user-check"></i></div><div class="comp-text"><div class="comp-name">Assignment Engine</div><div class="comp-desc">Auto &amp; manual request routing rules</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-plug"></i></div><div class="comp-text"><div class="comp-name">API Webhooks Integration</div><div class="comp-desc">Reusable CRUD integration layer</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-clipboard-list"></i></div><div class="comp-text"><div class="comp-name">Web Form Builder</div><div class="comp-desc">SurveyJS-powered dynamic forms</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-code-branch"></i></div><div class="comp-text"><div class="comp-name">Business Rules Engine</div><div class="comp-desc">Conditional logic &amp; validation engine</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-th-list"></i></div><div class="comp-text"><div class="comp-name">Service Catalog</div><div class="comp-desc">Personalized, filterable service directory</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-tags"></i></div><div class="comp-text"><div class="comp-name">Pricing Engine</div><div class="comp-desc">Configurable fee &amp; payment logic</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-play-circle"></i></div><div class="comp-text"><div class="comp-name">Execution Engine</div><div class="comp-desc">Generic &amp; Power Automate execution</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-check-square"></i></div><div class="comp-text"><div class="comp-name">Decisions &amp; Checklists</div><div class="comp-desc">Workflow-influencing action items</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-bell"></i></div><div class="comp-text"><div class="comp-name">Notification Management</div><div class="comp-desc">Email, SMS, portal &amp; CRM alerts</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-comments"></i></div><div class="comp-text"><div class="comp-name">Collaboration Toolbox</div><div class="comp-desc">In-context team communication</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-clock"></i></div><div class="comp-text"><div class="comp-name">SLA Orchestrator</div><div class="comp-desc">Deadline tracking &amp; escalation engine</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-certificate"></i></div><div class="comp-text"><div class="comp-name">Certificate Manager</div><div class="comp-desc">Document generation &amp; issuance</div></div></div>
+        <div class="comp-item"><div class="comp-icon"><i class="fas fa-star"></i></div><div class="comp-text"><div class="comp-name">Customer Voice</div><div class="comp-desc">Post-service CSAT feedback loop</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== USER PERSONAS ========== -->
+  <div class="enjaz-panel" id="panel-personas">
+    <div class="enjaz-panel-inner">
+      <div class="ep-label">Platform Personas</div>
+      <div class="ep-title">Built for Every Role</div>
+      <div class="persona-tabs">
+        <button class="persona-tab active" onclick="showPersona('business')"><i class="fas fa-briefcase"></i> Business Users</button>
+        <button class="persona-tab" onclick="showPersona('consumer')"><i class="fas fa-user"></i> End Users / Consumers</button>
+        <button class="persona-tab" onclick="showPersona('implementer')"><i class="fas fa-cog"></i> Implementers</button>
+      </div>
+
+      <div id="persona-business" class="persona-content active">
+        <div class="persona-item"><i class="fas fa-tasks"></i><div><div class="persona-item-title">Service Request Management</div><p class="persona-item-desc">End-to-end handling with chat logs, checklists, and BPMN-driven action buttons.</p></div></div>
+        <div class="persona-item"><i class="fas fa-user-cog"></i><div><div class="persona-item-title">Manual Assignment</div><p class="persona-item-desc">Supervisors reassign requests to team members based on workload and expertise.</p></div></div>
+        <div class="persona-item"><i class="fas fa-check-square"></i><div><div class="persona-item-title">Checklists</div><p class="persona-item-desc">User-submitted checklists that directly influence workflow progression.</p></div></div>
+        <div class="persona-item"><i class="fas fa-clock"></i><div><div class="persona-item-title">SLA Tracking</div><p class="persona-item-desc">Configurable SLA enforcement with automatic escalations and breach alerts.</p></div></div>
+        <div class="persona-item"><i class="fas fa-history"></i><div><div class="persona-item-title">Audit &amp; History</div><p class="persona-item-desc">Full timeline of every action for transparency and accountability.</p></div></div>
+        <div class="persona-item"><i class="fas fa-comments"></i><div><div class="persona-item-title">Collaboration</div><p class="persona-item-desc">Built-in toolbox for internal team communication within each request.</p></div></div>
+      </div>
+
+      <div id="persona-consumer" class="persona-content">
+        <div class="persona-item"><i class="fas fa-th-list"></i><div><div class="persona-item-title">Configurable Service Catalog</div><p class="persona-item-desc">Dynamic catalog filtered by persona, category, and eligibility rules.</p></div></div>
+        <div class="persona-item"><i class="fas fa-user-circle"></i><div><div class="persona-item-title">Unified Service Profile</div><p class="persona-item-desc">Submit requests, monitor status, and manage approvals in one place.</p></div></div>
+        <div class="persona-item"><i class="fas fa-wpforms"></i><div><div class="persona-item-title">Configurable Forms</div><p class="persona-item-desc">Dynamic forms with conditional logic, validations, and multi-lingual support.</p></div></div>
+        <div class="persona-item"><i class="fas fa-address-card"></i><div><div class="persona-item-title">360° Customer Profile</div><p class="persona-item-desc">Unified view of history, requests, documents, and communications.</p></div></div>
+      </div>
+
+      <div id="persona-implementer" class="persona-content">
+        <div class="persona-item"><i class="fas fa-diagram-project"></i><div><div class="persona-item-title">Workflow Designer (BPMN 2.0)</div><p class="persona-item-desc">Drag-and-drop modeling with conditional branching and integration steps.</p></div></div>
+        <div class="persona-item"><i class="fas fa-clipboard-list"></i><div><div class="persona-item-title">Form Configurator (SurveyJS)</div><p class="persona-item-desc">Dynamic forms with client-side validation and conditional logic.</p></div></div>
+        <div class="persona-item"><i class="fas fa-users-cog"></i><div><div class="persona-item-title">Persona Configuration</div><p class="persona-item-desc">Define criteria for automatic service eligibility assignment.</p></div></div>
+        <div class="persona-item"><i class="fas fa-check-double"></i><div><div class="persona-item-title">Validation Rules</div><p class="persona-item-desc">Dynamic validations triggered at actions to enforce business rules.</p></div></div>
+        <div class="persona-item"><i class="fas fa-code-branch"></i><div><div class="persona-item-title">Service Versioning</div><p class="persona-item-desc">Multiple service versions can coexist or replace each other seamlessly.</p></div></div>
+        <div class="persona-item"><i class="fas fa-bell"></i><div><div class="persona-item-title">Notification Configuration</div><p class="persona-item-desc">Multi-channel engine triggered by events, statuses, and compliance rules.</p></div></div>
+        <div class="persona-item"><i class="fas fa-plug"></i><div><div class="persona-item-title">API Configurator</div><p class="persona-item-desc">Configure CRUD APIs and map them to service request execution flows.</p></div></div>
+        <div class="persona-item"><i class="fas fa-play-circle"></i><div><div class="persona-item-title">Execution Configuration</div><p class="persona-item-desc">Generic or Power Automate-powered execution for complex integrations.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ARCHITECTURE ========== -->
+  <div class="enjaz-panel" id="panel-architecture">
+    <div class="enjaz-panel-inner">
+      <div class="arch-layout">
+        <div class="arch-text">
+          <div class="ep-label">Technology Foundation</div>
+          <div class="ep-title">Built on Microsoft Dynamics 365 &amp; Azure</div>
+          <p>ENJAZ leverages Microsoft Dynamics 365 as its core CRM engine and Azure platform services for integration, processing, and hosting — delivering enterprise-grade reliability, security, and scalability.</p>
+          <p>Open-source components including Angular, SurveyJS, and a BPMN 2.0 designer complement the Microsoft stack — providing maximum flexibility for configuration without heavy custom development.</p>
+          <div class="arch-chips">
+            <span class="tech-chip"><img src="https://cdn.simpleicons.org/microsoftdynamics365/0078D4" alt="" onerror="this.style.display='none'"> Dynamics 365 CE</span>
+            <span class="tech-chip"><img src="https://cdn.simpleicons.org/microsoftazure/0078D4" alt="" onerror="this.style.display='none'"> Azure APIM</span>
+            <span class="tech-chip"><i class="fas fa-bolt" style="color:#0078D4;font-size:.75rem"></i> Azure Functions</span>
+            <span class="tech-chip"><i class="fas fa-server" style="color:#0078D4;font-size:.75rem"></i> App Services</span>
+            <span class="tech-chip"><img src="https://cdn.simpleicons.org/angular/DD0031" alt="" onerror="this.style.display='none'"> Angular</span>
+            <span class="tech-chip"><i class="fas fa-clipboard-list" style="color:#1AB394;font-size:.75rem"></i> SurveyJS</span>
+            <span class="tech-chip"><i class="fas fa-diagram-project" style="color:var(--gold);font-size:.75rem"></i> BPMN 2.0</span>
+          </div>
+        </div>
+        <div class="architecture-box">
+          <div class="arch-title"><i class="fas fa-sitemap"></i> &nbsp; Solution Architecture</div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">Citizen / Business Portal</div>
+            <div class="arch-nodes">
+              <div class="arch-node blue"><i class="fas fa-globe"></i> Angular Portal</div>
+              <div class="arch-node gray"><i class="fas fa-mobile-alt"></i> Mobile</div>
+            </div>
+          </div>
+          <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">API Gateway</div>
+            <div class="arch-nodes">
+              <div class="arch-node blue"><i class="fas fa-shield-alt"></i> Azure APIM</div>
+            </div>
+          </div>
+          <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">Processing Layer</div>
+            <div class="arch-nodes">
+              <div class="arch-node blue"><i class="fas fa-bolt"></i> Azure Functions</div>
+              <div class="arch-node blue"><i class="fas fa-server"></i> App Services</div>
+            </div>
+          </div>
+          <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">CRM Core</div>
+            <div class="arch-nodes">
+              <div class="arch-node blue"><i class="fab fa-microsoft"></i> Dynamics 365 CE</div>
+            </div>
+          </div>
+          <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">Configuration Engine</div>
+            <div class="arch-nodes">
+              <div class="arch-node gold"><i class="fas fa-diagram-project"></i> BPMN 2.0</div>
+              <div class="arch-node gold"><i class="fas fa-clipboard-list"></i> SurveyJS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== LIVE DEPLOYMENT ========== -->
+  <div class="enjaz-panel" id="panel-deployment">
+    <div class="enjaz-panel-inner">
+      <div class="ep-label">Live Deployment</div>
+      <div class="ep-title">My Role in MOCI Qatar</div>
+      <div class="deploy-layout">
+        <div class="deploy-card">
+          <div class="deploy-card-header">
+            <span class="deploy-flag">🇶🇦</span>
+            <div>
+              <div class="deploy-name">MOCI Qatar — Unified System</div>
+              <a href="http://www.moci.gov.qa" target="_blank" rel="noopener" class="deploy-link"><i class="fas fa-link"></i> www.moci.gov.qa</a>
+            </div>
+            <span class="deploy-badge">Technical Manager</span>
+          </div>
+          <p>As <strong style="color:var(--navy-900)">Technical Manager</strong> at Diyar Middle East, I architected and led the deployment of ENJAZ for Qatar's Ministry of Commerce and Industry — consolidating multiple government service request types into a unified, configurable digital platform serving citizens and businesses across Qatar.</p>
+          <p>My responsibilities spanned solution architecture, technical team leadership, presales alignment, and ensuring delivery quality — from initial requirements through go-live.</p>
+        </div>
+        <div class="deploy-role-box">
+          <div class="deploy-role-title">Responsibilities &amp; Scope</div>
+          <div class="deploy-role-items">
+            <div class="deploy-role-item"><i class="fas fa-sitemap"></i>Led end-to-end solution architecture across all platform layers</div>
+            <div class="deploy-role-item"><i class="fas fa-users"></i>Managed cross-functional technical delivery team</div>
+            <div class="deploy-role-item"><i class="fas fa-handshake"></i>Drove presales alignment and stakeholder engagement with MOCI</div>
+            <div class="deploy-role-item"><i class="fas fa-check-circle"></i>Ensured delivery quality from requirements through go-live</div>
+            <div class="deploy-role-item"><i class="fas fa-network-wired"></i>Designed integration architecture with government backend systems</div>
+            <div class="deploy-role-item"><i class="fas fa-shield-alt"></i>Oversaw security and compliance requirements for government deployment</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /enjaz-panels -->
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div class="footer-logo-mark">MA</div>
+      <span>Mohammad Abu Arqob</span>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="emtithal.html">EMTITHAL</a>
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2025 Mohammad Abu Arqob. ENJAZ is a product of Diyar United Company.</div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  document.querySelectorAll('.enjaz-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.enjaz-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.enjaz-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  function showPersona(id) {
+    document.querySelectorAll('.persona-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.persona-content').forEach(c => c.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById('persona-' + id).classList.add('active');
+  }
+</script>
+</body>
+</html>

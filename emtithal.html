@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMTITHAL Platform — Smart Inspection Management | Mohammad Abu Arqob</title>
+  <meta name="description" content="EMTITHAL is a smart inspection management platform architected by Mohammad Abu Arqob at Diyar, covering the full inspection lifecycle on Microsoft Dynamics 365 Field Service and Azure.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    /* ---- Always-white nav ---- */
+    .nav-header {
+      background: rgba(255,255,255,.97) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 var(--gray-200) !important;
+    }
+
+    /* ---- Compact hero ---- */
+    .enjaz-hero { background: var(--navy-900); padding: 84px var(--px) 18px; }
+    .enjaz-hero-inner { max-width: var(--max-w); margin: 0 auto; }
+    .enjaz-hero-back {
+      display: inline-flex; align-items: center; gap: .35rem;
+      font-size: .75rem; font-weight: 600; color: var(--gray-400);
+      text-decoration: none; margin-bottom: .75rem; transition: color .2s;
+    }
+    .enjaz-hero-back:hover { color: var(--white); }
+    .enjaz-hero-row { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    .enjaz-logo { height: 40px; width: auto; filter: brightness(0) invert(1); flex-shrink: 0; }
+    .enjaz-hero-meta { flex: 1; min-width: 180px; }
+    .enjaz-hero-badge {
+      font-size: .7rem; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; color: #34D399; display: block; margin-bottom: .2rem;
+    }
+    .enjaz-hero-sub { font-size: .775rem; color: var(--gray-400); margin: 0; }
+    .enjaz-hero-sub strong { color: var(--gray-200); }
+    .enjaz-hero-chips { display: flex; gap: .35rem; flex-wrap: wrap; }
+    .enjaz-hero-chips .tech-chip {
+      background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12);
+      color: var(--gray-300); font-size: .68rem; padding: .25em .65em;
+    }
+
+    /* ---- Tab navigation ---- */
+    .enjaz-tab-nav {
+      position: sticky; top: 72px; z-index: 40;
+      background: var(--white); border-bottom: 1px solid var(--gray-200);
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    }
+    .enjaz-tab-nav-inner {
+      max-width: var(--max-w); margin: 0 auto; padding: 0 var(--px);
+      display: flex; overflow-x: auto; scrollbar-width: none;
+    }
+    .enjaz-tab-nav-inner::-webkit-scrollbar { display: none; }
+    .enjaz-tab-btn {
+      padding: .7rem 1.25rem; font-size: .8375rem; font-weight: 600;
+      font-family: var(--font); color: var(--gray-500); border: none; background: none;
+      cursor: pointer; border-bottom: 3px solid transparent;
+      transition: color .2s, border-color .2s; white-space: nowrap; flex-shrink: 0;
+    }
+    .enjaz-tab-btn.active { color: var(--green); border-bottom-color: var(--green); }
+    .enjaz-tab-btn:hover:not(.active) { color: var(--navy-900); }
+
+    /* ---- Persistent diyar note ---- */
+    .diyar-note-bar {
+      position: sticky; top: 118px; z-index: 35;
+      background: rgba(16,185,129,.06); border-bottom: 1px solid rgba(16,185,129,.18);
+      padding: .45rem var(--px);
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .diyar-note-bar i { color: var(--green); font-size: .8rem; flex-shrink: 0; }
+    .diyar-note-bar span { font-size: .75rem; color: var(--gray-600); line-height: 1.4; }
+    .diyar-note-bar strong { color: var(--navy-900); }
+    .diyar-note-bar a { color: var(--green); text-decoration: none; }
+    .diyar-note-bar a:hover { text-decoration: underline; }
+
+    /* ---- Panels ---- */
+    .enjaz-panels { background: var(--gray-50); }
+    .enjaz-panel {
+      display: none;
+      height: calc(100vh - 285px);
+      overflow-y: auto;
+    }
+    .enjaz-panel.active { display: flex; flex-direction: column; }
+    .enjaz-panel-inner {
+      flex: 1; display: flex; flex-direction: column;
+      max-width: var(--max-w); width: 100%; margin: 0 auto;
+      padding: 1.25rem var(--px);
+    }
+
+    /* ---- Shared labels ---- */
+    .ep-label {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--green); margin-bottom: .25rem;
+    }
+    .ep-title {
+      font-size: 1.2rem; font-weight: 800; color: var(--navy-900);
+      letter-spacing: -.02em; margin-bottom: .875rem; line-height: 1.25;
+    }
+
+    /* ============================
+       OVERVIEW PANEL
+       ============================ */
+    .overview-layout {
+      flex: 1; display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .overview-left { display: flex; flex-direction: column; }
+    .overview-desc {
+      font-size: .875rem; color: var(--gray-600); line-height: 1.7;
+      margin-bottom: .75rem;
+    }
+    .overview-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; padding-top: .75rem; }
+    .overview-right { display: flex; flex-direction: column; gap: .875rem; }
+    .overview-right-label {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--gray-400);
+    }
+    .hl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; flex: 1; }
+    .hl-item {
+      display: flex; align-items: flex-start; gap: .5rem;
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); padding: .6rem .75rem;
+      font-size: .775rem; font-weight: 600; color: var(--navy-900);
+      box-shadow: var(--shadow-sm); line-height: 1.35;
+    }
+    .hl-item i { color: var(--green); font-size: .75rem; flex-shrink: 0; margin-top: .1rem; }
+
+    /* ============================
+       INSPECTOR APP PANEL
+       ============================ */
+    .comp-intro {
+      font-size: .845rem; color: var(--gray-500); margin-bottom: 1rem; line-height: 1.5;
+    }
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .5rem;
+      flex: 1;
+    }
+    .comp-item {
+      display: flex; align-items: flex-start; gap: .6rem;
+      padding: .7rem .875rem;
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .comp-item:hover { border-color: rgba(16,185,129,.4); box-shadow: var(--shadow-md); }
+    .comp-icon {
+      width: 30px; height: 30px; border-radius: var(--radius-sm);
+      background: rgba(16,185,129,.1); color: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .75rem; flex-shrink: 0;
+    }
+    .comp-name { font-size: .8rem; font-weight: 700; color: var(--navy-900); line-height: 1.3; }
+    .comp-desc { font-size: .72rem; color: var(--gray-400); line-height: 1.35; margin-top: .15rem; }
+
+    /* ============================
+       SMART FEATURES PANEL
+       ============================ */
+    .smart-layout { flex: 1; display: flex; flex-direction: column; gap: 1.25rem; }
+    .smart-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .5rem;
+    }
+    .smart-item {
+      display: flex; align-items: flex-start; gap: .65rem;
+      padding: .75rem .875rem;
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .smart-item:hover { border-color: rgba(16,185,129,.4); box-shadow: var(--shadow-md); }
+    .smart-item-icon {
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      background: rgba(16,185,129,.1); color: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .78rem; flex-shrink: 0;
+    }
+    .smart-item-title { font-size: .8rem; font-weight: 700; color: var(--navy-900); margin-bottom: .15rem; }
+    .smart-item-desc { font-size: .72rem; color: var(--gray-500); line-height: 1.4; }
+
+    .rso-label {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--gray-400); margin-bottom: .5rem;
+    }
+    .rso-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: .5rem;
+    }
+    .rso-item {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); padding: .65rem .75rem;
+      text-align: center; box-shadow: var(--shadow-sm);
+    }
+    .rso-item-icon { font-size: 1.1rem; margin-bottom: .3rem; }
+    .rso-item-title { font-size: .72rem; font-weight: 700; color: var(--navy-900); margin-bottom: .2rem; }
+    .rso-item-desc { font-size: .68rem; color: var(--gray-400); line-height: 1.35; }
+
+    /* ============================
+       ARCHITECTURE PANEL
+       ============================ */
+    .arch-layout {
+      flex: 1; display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem; align-items: start;
+    }
+    .arch-text p { font-size: .855rem; color: var(--gray-600); line-height: 1.65; margin-bottom: .5rem; }
+    .arch-text p:last-of-type { margin-bottom: .875rem; }
+    .arch-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .arch-feature-list {
+      display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; margin-bottom: .875rem;
+    }
+    .arch-feature-item {
+      display: flex; align-items: center; gap: .45rem;
+      font-size: .775rem; font-weight: 600; color: var(--navy-900);
+    }
+    .arch-feature-item i { color: var(--green); font-size: .7rem; flex-shrink: 0; }
+
+    /* ============================
+       DEPLOYMENTS PANEL
+       ============================ */
+    .deploy-layout-em { flex: 1; display: flex; flex-direction: column; gap: 1.25rem; }
+    .deploy-clients {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+    }
+    .deploy-client-card {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg); padding: 1rem 1.125rem;
+      box-shadow: var(--shadow-sm); transition: border-color .2s, box-shadow .2s;
+    }
+    .deploy-client-card:hover { border-color: rgba(16,185,129,.35); box-shadow: var(--shadow-md); }
+    .deploy-client-hdr { display: flex; align-items: center; gap: .65rem; margin-bottom: .6rem; }
+    .deploy-client-flag { font-size: 1.5rem; line-height: 1; flex-shrink: 0; }
+    .deploy-client-name { font-size: .875rem; font-weight: 700; color: var(--navy-900); line-height: 1.3; }
+    .deploy-client-url {
+      font-size: .75rem; color: var(--green);
+      display: flex; align-items: center; gap: .3rem;
+      text-decoration: none; margin-bottom: .6rem;
+    }
+    .deploy-client-url:hover { text-decoration: underline; }
+    .deploy-client-desc { font-size: .78rem; color: var(--gray-500); line-height: 1.55; }
+
+    .deploy-role-box {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg); padding: 1rem 1.25rem; box-shadow: var(--shadow-sm);
+    }
+    .deploy-role-title {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--gray-400); margin-bottom: .6rem;
+    }
+    .deploy-role-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
+    .deploy-role-item { display: flex; align-items: flex-start; gap: .5rem; font-size: .8rem; color: var(--gray-600); line-height: 1.4; }
+    .deploy-role-item i { color: var(--green); font-size: .75rem; flex-shrink: 0; margin-top: .15rem; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav-header scrolled">
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-mark">MA</div>
+        <span class="nav-logo-text">Mohammad <span>Abu Arqob</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#platforms" class="active">Platforms</a></li>
+        <li><a href="index.html#projects">Projects</a></li>
+        <li><a href="index.html#experience">Experience</a></li>
+        <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+      </ul>
+      <button class="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+    <div class="mobile-nav">
+      <a href="index.html#about"><i class="fas fa-user fa-fw"></i> About</a>
+      <a href="index.html#platforms"><i class="fas fa-layer-group fa-fw"></i> Platforms</a>
+      <a href="index.html#projects"><i class="fas fa-briefcase fa-fw"></i> Projects</a>
+      <a href="index.html#contact" class="nav-cta-mobile">Contact Me</a>
+    </div>
+  </nav>
+</header>
+
+<!-- COMPACT HERO -->
+<section class="enjaz-hero">
+  <div class="enjaz-hero-inner">
+    <a href="index.html" class="enjaz-hero-back"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+    <div class="enjaz-hero-row">
+      <img src="emtithal_logo_en.jpg" alt="EMTITHAL" class="enjaz-logo" style="filter: invert(1) grayscale(1) brightness(4) contrast(50); mix-blend-mode: screen;">
+      <div class="enjaz-hero-meta">
+        <span class="enjaz-hero-badge">Smart Inspection Management &nbsp;·&nbsp; A Diyar Product</span>
+        <p class="enjaz-hero-sub">Architected &amp; Delivered by <strong>Mohammad Abu Arqob</strong></p>
+      </div>
+      <div class="enjaz-hero-chips">
+        <span class="tech-chip"><i class="fas fa-tools" style="color:#34D399;font-size:.7rem"></i> Field Service</span>
+        <span class="tech-chip"><i class="fas fa-route" style="color:#34D399;font-size:.7rem"></i> RSO</span>
+        <span class="tech-chip"><i class="fas fa-cloud" style="color:#42A5F5;font-size:.7rem"></i> Azure APIM</span>
+        <span class="tech-chip"><i class="fab fa-angular" style="color:#FF6B6B;font-size:.7rem"></i> Angular</span>
+        <span class="tech-chip"><i class="fas fa-chart-bar" style="color:#F2C811;font-size:.7rem"></i> Power BI</span>
+        <span class="tech-chip"><i class="fas fa-mobile-alt" style="color:#34D399;font-size:.7rem"></i> iOS &amp; Android</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB NAVIGATION -->
+<div class="enjaz-tab-nav">
+  <div class="enjaz-tab-nav-inner">
+    <button class="enjaz-tab-btn active" data-tab="overview">Overview</button>
+    <button class="enjaz-tab-btn" data-tab="inspector">Inspector App</button>
+    <button class="enjaz-tab-btn" data-tab="smart">Smart Features</button>
+    <button class="enjaz-tab-btn" data-tab="architecture">Architecture</button>
+    <button class="enjaz-tab-btn" data-tab="deployments">Live Deployments</button>
+  </div>
+</div>
+
+<!-- PERSISTENT DIYAR NOTE -->
+<div class="diyar-note-bar">
+  <i class="fas fa-info-circle"></i>
+  <span><strong>EMTITHAL</strong> is a product owned by <strong>Diyar United Company</strong>. I led its full architecture and delivery as Solutions Architect &amp; Technical Manager. For commercial enquiries, <a href="https://www.diyarme.com" target="_blank" rel="noopener">contact Diyar directly</a>.</span>
+</div>
+
+<!-- PANELS -->
+<div class="enjaz-panels">
+
+  <!-- ========== OVERVIEW ========== -->
+  <div class="enjaz-panel active" id="panel-overview">
+    <div class="enjaz-panel-inner">
+      <div class="overview-layout">
+
+        <div class="overview-left">
+          <div class="ep-label">Platform Overview</div>
+          <div class="ep-title">What is EMTITHAL?</div>
+          <p class="overview-desc">EMTITHAL is a <strong style="color:var(--navy-900)">smart inspection management platform</strong> covering the full lifecycle — from campaign creation and intelligent scheduling to mobile field execution, violation management, and Power BI reporting. Built on <strong style="color:var(--navy-900)">Microsoft Dynamics 365 Field Service</strong> and Azure, it eliminates paper-based inspection processes for government and regulatory bodies, delivering real-time visibility and compliance enforcement at scale. Three integrated components work together: a <strong style="color:var(--navy-900)">mobile inspector app</strong>, a <strong style="color:var(--navy-900)">central back-office platform</strong>, and a <strong style="color:var(--navy-900)">Power BI reporting layer</strong>.</p>
+          <div class="overview-chips">
+            <span class="tech-chip"><i class="fas fa-tools" style="color:#34D399;font-size:.75rem"></i> D365 Field Service</span>
+            <span class="tech-chip"><i class="fas fa-route" style="color:#34D399;font-size:.75rem"></i> RSO</span>
+            <span class="tech-chip"><i class="fas fa-shield-alt" style="color:#42A5F5;font-size:.75rem"></i> Azure APIM</span>
+            <span class="tech-chip"><i class="fab fa-angular" style="color:#DD0031;font-size:.75rem"></i> Angular</span>
+            <span class="tech-chip"><i class="fas fa-chart-bar" style="color:#F2C811;font-size:.75rem"></i> Power BI</span>
+            <span class="tech-chip"><i class="fas fa-mobile-alt" style="color:#34D399;font-size:.75rem"></i> iOS &amp; Android</span>
+          </div>
+        </div>
+
+        <div class="overview-right">
+          <div class="overview-right-label">Platform Capabilities</div>
+          <div class="hl-grid">
+            <div class="hl-item"><i class="fas fa-mobile-alt"></i>Inspector Mobile App (iOS &amp; Android)</div>
+            <div class="hl-item"><i class="fas fa-desktop"></i>Central Back-Office Platform</div>
+            <div class="hl-item"><i class="fas fa-chart-bar"></i>Power BI Dashboards &amp; KPIs</div>
+            <div class="hl-item"><i class="fas fa-map-marker-alt"></i>GPS Inspector Tracking</div>
+            <div class="hl-item"><i class="fas fa-draw-polygon"></i>Geofencing Enforcement</div>
+            <div class="hl-item"><i class="fas fa-route"></i>RSO Intelligent Scheduling</div>
+            <div class="hl-item"><i class="fas fa-qrcode"></i>QR Code Identification</div>
+            <div class="hl-item"><i class="fas fa-signature"></i>Digital Signature Capture</div>
+            <div class="hl-item"><i class="fas fa-id-card"></i>Civil ID Integration (Hawiyya)</div>
+            <div class="hl-item"><i class="fas fa-diagram-project"></i>BPMN Workflow Configuration</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== INSPECTOR APP ========== -->
+  <div class="enjaz-panel" id="panel-inspector">
+    <div class="enjaz-panel-inner">
+      <div class="ep-label">Mobile Application</div>
+      <div class="ep-title">Inspector Mobile App</div>
+      <p class="comp-intro">A purpose-built bilingual (Arabic / English) mobile app covering everything a field inspector needs — available on iOS and Android with offline-capable work orders, checklists, and real-time sync.</p>
+      <div class="comp-grid">
+        <div class="comp-item">
+          <div class="comp-icon"><i class="fas fa-clipboard-list"></i></div>
+          <div><div class="comp-name">Receive Tasks &amp; Work Orders</div><div class="comp-desc">Assigned work orders with checklists, facility details, and due times — directly on device</div></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-icon"><i class="fas fa-search"></i></div>
+          <div><div class="comp-name">Search &amp; Update Master Data</div><div class="comp-desc">On-the-go access to campaigns, tasks, violations, fines, and closure orders</div></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-icon"><i class="fas fa-clipboard-check"></i></div>
+          <div><div class="comp-name">Perform Inspections</div><div class="comp-desc">Guided workflow: assign facility → inspect → record results → submit final report</div></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-icon"><i class="fas fa-tasks"></i></div>
+          <div><div class="comp-name">Other Work Order Types</div><div class="comp-desc">Close-facility, verify-closure, and reopen-facility work orders for full lifecycle</div></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-icon"><i class="fas fa-bell"></i></div>
+          <div><div class="comp-name">Push Notifications</div><div class="comp-desc">Real-time alerts for new assignments, schedule changes, escalations, and updates</div></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-icon"><i class="fas fa-mobile-alt"></i></div>
+          <div><div class="comp-name">iOS &amp; Android Support</div><div class="comp-desc">Cross-platform support — no hardware standardization constraints for field teams</div></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-icon"><i class="fas fa-qrcode"></i></div>
+          <div><div class="comp-name">QR Reader &amp; Digital Signature</div><div class="comp-desc">Rapid facility identification via QR + on-site digital sign-off — fully paperless</div></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-icon"><i class="fas fa-id-card"></i></div>
+          <div><div class="comp-name">Bilingual + Identity Integration</div><div class="comp-desc">Arabic &amp; English UI with Hawiyya (Qatar MOI) live civil ID data pull on-site</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SMART FEATURES ========== -->
+  <div class="enjaz-panel" id="panel-smart">
+    <div class="enjaz-panel-inner">
+      <div class="smart-layout">
+        <div>
+          <div class="ep-label">Intelligence Built In</div>
+          <div class="ep-title">Smart Field Capabilities</div>
+          <div class="smart-grid">
+            <div class="smart-item">
+              <div class="smart-item-icon"><i class="fas fa-map-marker-alt"></i></div>
+              <div><div class="smart-item-title">GPS Inspector Tracking</div><div class="smart-item-desc">Real-time GPS tracking during active work orders — full field team visibility for supervisors.</div></div>
+            </div>
+            <div class="smart-item">
+              <div class="smart-item-icon"><i class="fas fa-draw-polygon"></i></div>
+              <div><div class="smart-item-title">Geofencing</div><div class="smart-item-desc">Prevents inspection start unless the inspector is physically inside the facility's geofenced zone.</div></div>
+            </div>
+            <div class="smart-item">
+              <div class="smart-item-icon"><i class="fas fa-qrcode"></i></div>
+              <div><div class="smart-item-title">QR Code Scanner</div><div class="smart-item-desc">Scan to instantly load facility record, active violations, previous inspections, and contact info.</div></div>
+            </div>
+            <div class="smart-item">
+              <div class="smart-item-icon"><i class="fas fa-signature"></i></div>
+              <div><div class="smart-item-title">Digital Signature</div><div class="smart-item-desc">Legally verifiable on-site digital signatures from facility owners — fully paperless sign-off.</div></div>
+            </div>
+            <div class="smart-item">
+              <div class="smart-item-icon"><i class="fas fa-camera"></i></div>
+              <div><div class="smart-item-title">Photo &amp; Video Capture</div><div class="smart-item-desc">In-app photo/video attached directly to inspection records — irrefutable evidence for violations.</div></div>
+            </div>
+            <div class="smart-item">
+              <div class="smart-item-icon"><i class="fas fa-id-card"></i></div>
+              <div><div class="smart-item-title">Civil ID Integration (Hawiyya)</div><div class="smart-item-desc">Live integration with Qatar MOI — pull contact owner details from civil ID during registration.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="rso-label"><i class="fas fa-route"></i> &nbsp; RSO — Resource Scheduling Optimization</div>
+          <div class="rso-grid">
+            <div class="rso-item">
+              <div class="rso-item-icon">📍</div>
+              <div class="rso-item-title">Location Proximity</div>
+              <div class="rso-item-desc">Matches inspectors nearest to each facility</div>
+            </div>
+            <div class="rso-item">
+              <div class="rso-item-icon">🕐</div>
+              <div class="rso-item-title">Travel Time</div>
+              <div class="rso-item-desc">Accounts for actual travel between assignments</div>
+            </div>
+            <div class="rso-item">
+              <div class="rso-item-icon">🎓</div>
+              <div class="rso-item-title">Required Skills</div>
+              <div class="rso-item-desc">Matches inspection type to certified inspectors only</div>
+            </div>
+            <div class="rso-item">
+              <div class="rso-item-icon">📅</div>
+              <div class="rso-item-title">Inspector Schedule</div>
+              <div class="rso-item-desc">Respects working hours, bookings, and breaks</div>
+            </div>
+            <div class="rso-item">
+              <div class="rso-item-icon">🏢</div>
+              <div class="rso-item-title">HR Availability</div>
+              <div class="rso-item-desc">Integrates with HR to exclude leave and off days</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ARCHITECTURE ========== -->
+  <div class="enjaz-panel" id="panel-architecture">
+    <div class="enjaz-panel-inner">
+      <div class="arch-layout">
+
+        <div class="arch-text">
+          <div class="ep-label">Technology Foundation</div>
+          <div class="ep-title">Central Platform &amp; Architecture</div>
+          <p>Built on <strong style="color:var(--navy-900)">Microsoft Dynamics 365 Field Service</strong>, the back-office platform gives supervisors full oversight of all inspection activities — from campaign creation through final compliance action. No-code workflow configuration lets administrators define inspection types and approval chains without developer involvement.</p>
+          <div class="arch-feature-list">
+            <div class="arch-feature-item"><i class="fas fa-bullhorn"></i>Campaign Management</div>
+            <div class="arch-feature-item"><i class="fas fa-tasks"></i>Inspection Work Orders</div>
+            <div class="arch-feature-item"><i class="fas fa-exclamation-triangle"></i>Violations &amp; Fines</div>
+            <div class="arch-feature-item"><i class="fas fa-calendar-alt"></i>Automated Task Distribution</div>
+            <div class="arch-feature-item"><i class="fas fa-file-alt"></i>Document Lifecycle</div>
+            <div class="arch-feature-item"><i class="fas fa-code-branch"></i>No-Code Workflow Config</div>
+          </div>
+          <div class="arch-chips">
+            <span class="tech-chip"><i class="fas fa-tools" style="color:#34D399;font-size:.75rem"></i> Field Service</span>
+            <span class="tech-chip"><i class="fas fa-route" style="color:#34D399;font-size:.75rem"></i> RSO</span>
+            <span class="tech-chip"><i class="fas fa-shield-alt" style="color:#42A5F5;font-size:.75rem"></i> Azure APIM</span>
+            <span class="tech-chip"><i class="fas fa-diagram-project" style="color:var(--gold);font-size:.75rem"></i> BPMN Workflows</span>
+            <span class="tech-chip"><i class="fas fa-chart-bar" style="color:#F2C811;font-size:.75rem"></i> Power BI</span>
+          </div>
+        </div>
+
+        <div class="architecture-box">
+          <div class="arch-title"><i class="fas fa-sitemap"></i> &nbsp; Platform Architecture</div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">Citizen / Government Portal</div>
+            <div class="arch-nodes">
+              <div class="arch-node blue"><i class="fas fa-globe"></i> Angular Portal</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:.5rem;align-items:center;margin:.4rem 0;">
+            <div style="flex:1;height:1px;background:rgba(0,120,212,.25);"></div>
+            <span style="font-size:.65rem;color:var(--gray-500);">parallel</span>
+            <div style="flex:1;height:1px;background:rgba(16,185,129,.25);"></div>
+          </div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">Field Inspector</div>
+            <div class="arch-nodes">
+              <div class="arch-node green"><i class="fas fa-mobile-alt"></i> Mobile App (iOS / Android)</div>
+            </div>
+          </div>
+          <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">API Gateway</div>
+            <div class="arch-nodes">
+              <div class="arch-node blue"><i class="fas fa-shield-alt"></i> Azure APIM</div>
+            </div>
+          </div>
+          <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">Core Platform</div>
+            <div class="arch-nodes">
+              <div class="arch-node blue"><i class="fas fa-tools"></i> D365 Field Service</div>
+              <div class="arch-node green"><i class="fas fa-route"></i> RSO</div>
+            </div>
+          </div>
+          <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+          <div class="arch-layer">
+            <div class="arch-layer-label">Automation &amp; Reporting</div>
+            <div class="arch-nodes">
+              <div class="arch-node gold"><i class="fas fa-diagram-project"></i> BPMN Workflows</div>
+              <div class="arch-node gold"><i class="fas fa-chart-bar"></i> Power BI</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== LIVE DEPLOYMENTS ========== -->
+  <div class="enjaz-panel" id="panel-deployments">
+    <div class="enjaz-panel-inner">
+      <div class="deploy-layout-em">
+
+        <div>
+          <div class="ep-label">Live Deployments</div>
+          <div class="ep-title">Qatar Government Implementations</div>
+          <div class="deploy-clients">
+            <div class="deploy-client-card">
+              <div class="deploy-client-hdr">
+                <span class="deploy-client-flag">🇶🇦</span>
+                <div class="deploy-client-name">MOCI Qatar — Inspection System</div>
+              </div>
+              <a href="http://www.moci.gov.qa" target="_blank" rel="noopener" class="deploy-client-url"><i class="fas fa-link"></i> www.moci.gov.qa</a>
+              <p class="deploy-client-desc">Ministry of Commerce and Industry — commercial and business inspection management covering multiple inspection types, RSO scheduling, mobile data capture, and compliance reporting across all sectors.</p>
+            </div>
+            <div class="deploy-client-card">
+              <div class="deploy-client-hdr">
+                <span class="deploy-client-flag">🇶🇦</span>
+                <div class="deploy-client-name">MECC — Ministry of Environment</div>
+              </div>
+              <a href="http://www.mecc.gov.qa" target="_blank" rel="noopener" class="deploy-client-url"><i class="fas fa-link"></i> www.mecc.gov.qa</a>
+              <p class="deploy-client-desc">Ministry of Environment and Climate Change — environmental compliance inspections including impact assessments, permit reviews, and photographic violation documentation.</p>
+            </div>
+            <div class="deploy-client-card">
+              <div class="deploy-client-hdr">
+                <span class="deploy-client-flag">🇶🇦</span>
+                <div class="deploy-client-name">GTA — General Transport Authority</div>
+              </div>
+              <a href="http://www.gta.gov.qa" target="_blank" rel="noopener" class="deploy-client-url"><i class="fas fa-link"></i> www.gta.gov.qa</a>
+              <p class="deploy-client-desc">Vehicle and transport inspection management — RSO-optimized scheduling, mobile workflows, QR-based vehicle identification, and automated certificate issuance on pass.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="deploy-role-box">
+          <div class="deploy-role-title">My Role — Technical Manager at Diyar</div>
+          <div class="deploy-role-items">
+            <div class="deploy-role-item"><i class="fas fa-sitemap"></i>Led end-to-end solution architecture across all platform layers</div>
+            <div class="deploy-role-item"><i class="fas fa-users"></i>Managed cross-functional technical delivery team</div>
+            <div class="deploy-role-item"><i class="fas fa-handshake"></i>Drove presales alignment and stakeholder engagement</div>
+            <div class="deploy-role-item"><i class="fas fa-check-circle"></i>Ensured delivery quality from requirements through go-live</div>
+            <div class="deploy-role-item"><i class="fas fa-network-wired"></i>Designed integration architecture with government backends</div>
+            <div class="deploy-role-item"><i class="fas fa-shield-alt"></i>Oversaw security and compliance for government deployment</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- /enjaz-panels -->
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div class="footer-logo-mark">MA</div>
+      <span>Mohammad Abu Arqob</span>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="enjaz.html">ENJAZ</a>
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2025 Mohammad Abu Arqob. EMTITHAL is a product of Diyar United Company.</div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  document.querySelectorAll('.enjaz-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.enjaz-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.enjaz-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
